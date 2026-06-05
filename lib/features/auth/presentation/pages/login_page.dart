@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'register_page.dart';
-import '../../../transactions/presentation/pages/transactions_page.dart';
 import '../widgets/login_button.dart';
 
 class LoginPage extends StatefulWidget {
@@ -158,12 +157,6 @@ class _LoginPageState extends State<LoginPage> {
       _usernameController.text.trim(),
       _passwordController.text.trim(),
     );
-    if (context.mounted && context.read<AuthProvider>().status == AuthStatus.success) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const TransactionsPage()),
-      );
-    }
   }
 
 

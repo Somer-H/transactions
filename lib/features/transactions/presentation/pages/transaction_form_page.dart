@@ -4,13 +4,19 @@ import 'package:intl/intl.dart';
 import '../../domain/entities/transaction.dart';
 import '../providers/transaction_provider.dart';
 import '../widgets/save_transaction_button.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../categories/presentation/providers/category_provider.dart';
+import '../../../categories/domain/entities/category.dart';
 
 class TransactionFormPage extends StatefulWidget {
   final Transaction? transaction;
+  final int userId;
+  final List<Category> categories;
 
-  const TransactionFormPage({super.key, this.transaction});
+  const TransactionFormPage({
+    super.key, 
+    this.transaction,
+    required this.userId,
+    required this.categories,
+  });
 
   @override
   State<TransactionFormPage> createState() => _TransactionFormPageState();
@@ -29,16 +35,12 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       _descController.text = widget.transaction!.description;
       _amountController.text = widget.transaction!.amount.toString();
       _dateController.text = widget.transaction!.date;
+      // Preselect the category if the transaction has one (assuming transaction entity has categoryId)
+      // Wait, let's check if Transaction has categoryId? Let's look at the transaction entity if needed,
+      // but actually the original code didn't preselect category either!
     } else {
       _dateController.text = DateFormat('yyyy-MM-dd').format(DateTime.now());
     }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<AuthProvider>().currentUser;
-      if (user != null && user.id != null) {
-        context.read<CategoryProvider>().fetchCategories(user.id!);
-      }
-    });
   }
 
   @override
@@ -109,7 +111,7 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                     const SizedBox(height: 16),
                     DropdownButtonFormField<int>(
                       value: _selectedCategoryId,
-                      items: context.watch<CategoryProvider>().categories.map((c) {
+                      items: widget.categories.map((c) {
                         return DropdownMenuItem(value: c.id, child: Text(c.name));
                       }).toList(),
                       onChanged: (val) {
@@ -151,12 +153,11 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
   }
 
   void _save(BuildContext context) async {
-    final user = context.read<AuthProvider>().currentUser;
     final provider = context.read<TransactionProvider>();
 
     await provider.validateAndSaveTransaction(
       id: widget.transaction?.id,
-      userId: user?.id,
+      userId: widget.userId,
       categoryId: _selectedCategoryId,
       description: _descController.text.trim(),
       amountText: _amountController.text,
@@ -176,6 +177,5 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       Navigator.pop(context);
     }
   }
-
-
 }
+

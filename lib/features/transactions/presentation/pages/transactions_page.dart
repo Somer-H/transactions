@@ -1,13 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/transaction_provider.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../auth/presentation/pages/login_page.dart';
-import '../../../categories/presentation/pages/categories_page.dart';
+import '../../../categories/domain/entities/category.dart';
 import 'transaction_form_page.dart';
 
 class TransactionsPage extends StatefulWidget {
-  const TransactionsPage({super.key});
+  final int userId;
+  final String userName;
+  final List<Category> categories;
+  final VoidCallback onLogout;
+  final VoidCallback onNavigateToCategories;
+  final VoidCallback onFetchData;
+
+  const TransactionsPage({
+    super.key,
+    required this.userId,
+    required this.userName,
+    required this.categories,
+    required this.onLogout,
+    required this.onNavigateToCategories,
+    required this.onFetchData,
+  });
 
   @override
   State<TransactionsPage> createState() => _TransactionsPageState();
@@ -18,24 +31,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<AuthProvider>().currentUser;
-      if (user != null && user.id != null) {
-        context.read<TransactionProvider>().fetchTransactions(user.id!);
-      }
+      widget.onFetchData();
     });
-  }
-
-  void _logout(BuildContext context) async {
-    await context.read<AuthProvider>().logout();
-    if (context.mounted) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TransactionProvider>();
-    final user = context.watch<AuthProvider>().currentUser;
 
     return Scaffold(
       body: Container(
@@ -82,7 +84,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Hola, ${user != null ? (user.name.isNotEmpty ? user.name : (user.username.isNotEmpty ? user.username : 'Usuario')) : 'Usuario'}', style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                          Text('Hola, ${widget.userName}', style: const TextStyle(color: Colors.white70, fontSize: 16)),
                           const SizedBox(height: 8),
                           const Text('Balance Total', style: TextStyle(color: Colors.white, fontSize: 14)),
                           Text('\$ ${provider.transactions.fold(0.0, (num sum, tx) => sum + tx.amount).toStringAsFixed(2)}', style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)),
@@ -96,13 +98,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 IconButton(
                   icon: const Icon(Icons.category_outlined, color: Colors.white),
                   tooltip: 'Mis Categorías',
-                  onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoriesPage()));
-                  },
+                  onPressed: widget.onNavigateToCategories,
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout, color: Colors.white),
-                  onPressed: () => _logout(context),
+                  onPressed: widget.onLogout,
                 )
               ],
             ),
@@ -119,11 +119,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       const SizedBox(height: 16),
                       Text(provider.errorMessage ?? 'Error al cargar', style: const TextStyle(color: Colors.white)),
                       ElevatedButton(
-                        onPressed: () {
-                          if (user != null && user.id != null) {
-                            context.read<TransactionProvider>().fetchTransactions(user.id!);
-                          }
-                        },
+                        onPressed: widget.onFetchData,
                         child: const Text('Reintentar'),
                       )
                     ],
@@ -170,7 +166,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                                     ),
                                   ),
                                   onTap: () {
-                                    Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionFormPage(transaction: tx)));
+                                    Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionFormPage(
+                                      transaction: tx,
+                                      userId: widget.userId,
+                                      categories: widget.categories,
+                                    )));
                                   },
                                 ),
                               ),
@@ -188,9 +188,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         child: const Icon(Icons.add, color: Colors.white),
         onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionFormPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionFormPage(
+            userId: widget.userId,
+            categories: widget.categories,
+          )));
         },
       ),
     );
   }
 }
+

@@ -1,30 +1,40 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:transactions/main.dart';
+import 'package:provider/provider.dart';
+import 'package:transactions/app.dart';
+import 'package:transactions/core/di/app_container.dart';
+import 'package:transactions/features/auth/presentation/providers/auth_provider.dart';
+import 'package:transactions/features/transactions/presentation/providers/transaction_provider.dart';
+import 'package:transactions/features/categories/presentation/providers/category_provider.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('App smoke test', (WidgetTester tester) async {
+    final container = AppContainer();
+
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => AuthProvider(
+              authRepository: container.authModule.authRepository,
+              httpClient: container.httpClient,
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => TransactionProvider(
+              repository: container.transactionModule.transactionRepository,
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => CategoryProvider(
+              repository: container.categoryModule.categoryRepository,
+            ),
+          ),
+        ],
+        child: App(container: container),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(App), findsOneWidget);
   });
 }
