@@ -1,0 +1,221 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========================
+% PAQUETES
+% ========================
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+\begin{document}
+
+% ========================
+% PORTADA
+% ========================
+\begin{titlepage}
+    \centering
+    
+    % Logo opcional
+    % \includegraphics[width=0.25\textwidth]{logo.png}\par\vspace{1cm}
+    
+    {\Large \textbf{Universidad Politécnica de Chiapas}\par}
+    \vspace{1cm}
+    
+    {\large \textbf{Carrera: SOFTWARE}\par}
+    \vspace{2cm}
+    
+    {\Huge \textbf{Informe Final}\par}
+    \vspace{0.5cm}
+    
+    {\LARGE \textbf{Desarrollo de Aplicación Transaccional con Flutter}\par}
+    \vspace{0.5cm}
+    
+    {\Large \textbf{App Transaccional - Gestión de Ingresos y Gastos}\par}
+    \vspace{3cm}
+    
+    {\large \textbf{Alumnos:}\par}
+    \vspace{0.3cm}
+    {\large Denzel Enrique Santiago Zepeda\par}
+    \vspace{2cm}
+    
+    {\large \textbf{Profesor: Ali López Zúnun}\par}
+    \vspace{2cm}
+    
+    {\large Chiapas, México\par}
+    {\large 2025\par}
+    
+    \vfill
+\end{titlepage}
+% ========================
+% DEFINICIÓN DEL PROYECTO
+% ========================
+\section{Definición del Proyecto}
+
+El presente proyecto consiste en el desarrollo de una aplicación móvil transaccional para la gestión de finanzas personales (transacciones y categorías) utilizando Flutter como framework principal y consumo de una API REST como plataforma backend. La aplicación permite a los usuarios registrarse, iniciar sesión de forma segura y administrar sus movimientos financieros mediante operaciones CRUD (Crear, Leer, Actualizar y Eliminar).
+
+El proyecto fue desarrollado siguiendo estrictamente principios de Clean Architecture, el patrón MVVM (Model-View-ViewModel) y el uso del paquete Provider para la gestión reactiva del estado de la aplicación.
+
+% ========================
+% PROBLEMÁTICA
+% ========================
+\section{Problemática}
+
+Se solicitó la creación de una aplicación móvil transaccional robusta en Flutter y Dart utilizando Provider. Frente a la necesidad de mantener un control claro sobre las finanzas personales, se optó por la realización de una aplicación de gestión de ingresos y gastos que sea simple, intuitiva y al mismo tiempo altamente funcional.
+
+Por esta razón se desarrolló una aplicación que permite a cada usuario administrar únicamente sus propias transacciones y categorías personalizadas, garantizando privacidad y seguridad mediante autenticación con tokens (JWT) y persistencia segura de la sesión.
+
+% ========================
+% DESCRIPCIÓN DEL PRODUCTO
+% ========================
+\section{Descripción del Producto}
+
+La aplicación desarrollada cuenta con las siguientes funcionalidades clave:
+
+\begin{itemize}
+\item Registro de usuarios mediante correo/usuario, nombre y contraseña.
+\item Inicio de sesión seguro utilizando tokens (JWT) y \texttt{flutter\_secure\_storage}.
+\item Cierre de sesión y limpieza de caché local.
+\item Creación, edición, visualización y eliminación de \textbf{Categorías} con selección de colores.
+\item Creación, edición, visualización y eliminación de \textbf{Transacciones} monetarias.
+\item Cálculo automático y visualización del balance financiero total del usuario autenticado.
+\item Interfaz moderna y atractiva basada en Material Design 3, implementando un tema oscuro.
+\end{itemize}
+
+La aplicación utiliza una arquitectura modular basada en características (Features: Auth, Categories, Transactions), facilitando de gran manera el mantenimiento y la futura escalabilidad del código.
+
+% ========================
+% REPOSITORIO
+% ========================
+\section{Repositorio del Proyecto}
+
+El código fuente completo del proyecto se encuentra disponible en:
+
+\begin{center}
+\url{https://github.com/Denzel-Santiago/AppTransaccional-Prueba.git}
+\end{center}
+
+% ========================
+% DESARROLLO DEL PRODUCTO
+% ========================
+\section{Desarrollo del Producto}
+
+\subsection{Prototipado}
+
+Inicialmente se definieron las pantallas principales de la aplicación para cubrir el flujo de usuario:
+
+\begin{itemize}
+\item Pantalla de Inicio de Sesión (Login).
+\item Pantalla de Registro de Cuenta.
+\item Pantalla Principal de Transacciones con balance global.
+\item Pantalla de Gestión de Categorías.
+\item Formularios de captura y edición como ventanas modales y páginas dedicadas.
+\end{itemize}
+
+Se diseñó una interfaz con alto enfoque en la experiencia del usuario (UX), destacando claramente la información financiera a través de códigos de color.
+
+\begin{figure}[H]
+\centering
+% Asegúrate de tener una imagen llamada inicio.png en tu carpeta de LaTeX
+% \includegraphics[width=0.7\textwidth]{inicio.png}
+\caption{Pantalla de inicio de sesión y registro}
+\end{figure}
+
+\subsection{Construcción del Producto}
+
+El desarrollo se realizó de manera nativa con el framework Flutter. Se implementó una arquitectura basada en capas para lograr una separación absoluta de responsabilidades entre la presentación de la interfaz, las reglas de dominio y el consumo de datos externos.
+
+La estructura principal del proyecto se organizó mediante:
+
+\begin{itemize}
+\item \textbf{Features}: Módulos independientes (Auth, Transactions, Categories).
+\item \textbf{Data Layer}: Modelos JSON, repositorios de implementación y consumo HTTP.
+\item \textbf{Domain Layer}: Entidades centrales y contratos de repositorios abstractos.
+\item \textbf{Presentation Layer}: Páginas, widgets reutilizables extraídos y Providers.
+\item \textbf{Core Components}: Cliente HTTP centralizado e inyección manual de dependencias (\texttt{AppContainer}).
+\end{itemize}
+
+Entre los principales retos enfrentados se encuentran:
+
+\begin{itemize}
+\item Organización de la inyección de dependencias en un entorno sin librerías de generación de código.
+\item Refactorización y extracción de widgets de interfaz para evitar la sobrecarga de los archivos de página.
+\item Extracción de la lógica de validación de los formularios hacia los Providers correspondientes (MVVM).
+\item Deserialización de los JSON Web Tokens (JWT) para extraer el ID del usuario directamente en el cliente.
+\item Implementación del almacenamiento local seguro para la persistencia del token de autenticación.
+\end{itemize}
+
+% ========================
+% HERRAMIENTAS
+% ========================
+\section{Herramientas Utilizadas}
+
+\begin{itemize}
+\item Flutter SDK \& Dart
+\item Provider (Gestión de Estado)
+\item Paquetes clave: \texttt{http}, \texttt{flutter\_secure\_storage}, \texttt{intl}
+\item Android Studio / VS Code
+\item Git y GitHub
+\item Material Design 3
+\end{itemize}
+
+Además se aplicaron rigurosamente los siguientes patrones y metodologías:
+
+\begin{itemize}
+\item Clean Architecture
+\item Patrón MVVM (Model View ViewModel)
+\item Repository Pattern
+\item Inyección de Dependencias Manual
+\item Vertical Slicing por Features
+\end{itemize}
+
+% ========================
+% RESULTADOS
+% ========================
+\section{Resultados}
+
+Como resultado se obtuvo una aplicación móvil funcional, segura y estructurada a nivel profesional, capaz de gestionar movimientos transaccionales de cada usuario por separado.
+
+Las pruebas de integración realizadas demostraron que:
+
+\begin{itemize}
+\item Los usuarios pueden registrarse correctamente a través del formulario validado.
+\item La autenticación y la autorización con el backend funcionan correctamente gracias al JWT adjunto en las peticiones HTTP.
+\item Las operaciones CRUD funcionan en tiempo real sobre las colecciones de Categorías y Transacciones.
+\item La arquitectura de UI reacciona sin errores ante cambios de estado (cargando, éxito, error).
+\item La refactorización aplicada separó eficientemente las responsabilidades de UI y lógica de negocio.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+% \includegraphics[width=0.7\textwidth]{home_transactions.png}
+\caption{Pantalla principal con listado de transacciones}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+% \includegraphics[width=0.7\textwidth]{categories.png}
+\caption{Gestión interactiva de categorías en la aplicación}
+\end{figure}
+
+% ========================
+% CONCLUSIONES
+% ========================
+\section{Conclusiones}
+
+El desarrollo de esta aplicación transaccional consolidó los conocimientos de programación móvil utilizando Flutter, y permitió comprender a fondo la arquitectura de integración de aplicaciones móviles con APIs REST de backend.
+
+La implementación rigurosa de Clean Architecture y MVVM (utilizando Provider) facilitó en gran medida la organización del código. La extracción sistemática de métodos de lógica hacia los Providers y la modularización de componentes visuales en la carpeta \texttt{widgets/} promovieron una excelente separación de responsabilidades y elevaron la mantenibilidad del proyecto a un estándar profesional.
+
+Asimismo, se fortalecieron habilidades críticas relacionadas con el manejo seguro de sesiones (Tokens JWT, Secure Storage), el consumo asíncrono de servicios web, y el manejo reactivo del ciclo de vida de la aplicación.
+
+Finalmente, el proyecto cumplió con los objetivos planteados al ofrecer una aplicación funcional, atractiva y escalable, estructurada desde el inicio bajo sólidas metodologías de ingeniería de software.
+
+\end{document}
